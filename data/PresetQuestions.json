@@ -1,0 +1,92 @@
+[
+  {
+    "id": "qG001",
+    "question": "What is the capital of France?",
+    "options": ["Berlin", "Madrid", "Paris", "Rome"],
+    "answer": "Paris"
+  },
+  {
+    "id": "qG002",
+    "question": "What is the largest continent by land area?",
+    "options": ["Africa", "Asia", "Europe", "North America"],
+    "answer": "Asia"
+  },
+  {
+    "id": "qG003",
+    "question": "Where is the Great Barrier Reef located?",
+    "options": ["Australia", "Brazil", "South Africa", "India"],
+    "answer": "Australia"
+  },
+  {
+    "id": "qG004",
+    "question": "What is the smallest country in the world?",
+    "options": ["Monaco", "Vatican City", "San Marino", "Liechtenstein"],
+    "answer": "Vatican City"
+  },
+  {
+    "id": "qG005",
+    "question": "What was the 50th state to join the United States?",
+    "options": ["Alaska", "Hawaii", "Texas", "Puerto Rico"],
+    "answer": "Hawaii"
+  },
+  {
+    "id": "qG006",
+    "question": "What is the largest ocean on Earth?",
+    "options": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+    "answer": "Pacific Ocean"
+  },
+  {
+    "id": "qG007",
+    "question": "Which country is known as the Land of the Rising Sun?",
+    "options": ["China", "Japan", "Thailand", "South Korea"],
+    "answer": "Japan"
+  },
+  {
+    "id": "qG008",
+    "question": "What is the longest river in the world?",
+    "options": ["Amazon River", "Nile River", "Yangtze River", "Mississippi River"],
+    "answer": "Nile River"
+  },
+  {
+    "id": "qG009",
+    "question": "what state has all the letters in alphabetical order?",
+    "options": ["Alabama", "Alaska", "Arizona", "Arkansas"],
+    "answer": "Alaska"
+  },
+  {
+    "id": "qG010",
+    "question": "What is the largest desert in the world?",
+    "options": ["Sahara Desert", "Gobi Desert", "Kalahari Desert", "Antarctic Desert"],
+    "answer": "Antarctic Desert"
+  },
+  {
+    "id": "qG011",
+    "question": "What is the tallest mountain in the world?",
+    "options": ["Mount Everest", "K2", "Kangchenjunga", "Lhotse"],
+    "answer": "Mount Everest"
+  },
+  {
+    "id": "qG012",
+    "question": "What is the largest country by land area?",
+    "options": ["Russia", "Canada", "China", "United States"],
+    "answer": "Russia"
+  },
+  {
+  "id": "qG013",
+    "question": "What is the smallest ocean in the world?",
+    "options": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Southern Ocean"],
+    "answer": "Arctic Ocean"
+  },
+  {
+    "id": "qG014",
+    "question": "What is the largest island in the world?",
+    "options": ["Greenland", "New Guinea", "Borneo", "Madagascar"],
+    "answer": "Greenland"
+  },
+  {
+    "id": "qG015",
+    "question": "What is the longest river in the United States?",
+    "options": ["Mississippi River", "Missouri River", "Colorado River", "Rio Grande"],
+    "answer": "Missouri River"
+  }
+]
