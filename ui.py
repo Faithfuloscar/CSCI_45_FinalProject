@@ -10,12 +10,6 @@ class TriviaGame:
         self.root.geometry("850x500")
         self.root.configure(bg="#a0d6eb")
         
-        self.current_genre = None
-        self.questions = []
-        self.current_question_index = 0
-        self.score = 0
-        self.selected_option = tk.StringVar()
-        
         self.create_main_menu()
 
     def create_main_menu(self):
