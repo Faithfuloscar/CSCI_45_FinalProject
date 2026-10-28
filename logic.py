@@ -28,9 +28,25 @@ def run_quiz(questions):
             score += 1
     print(f"Your final score is {score}/{len(questions)}")
 
-# This is the entry point for the script.
-# It loads questions from the specified JSON file and runs the quiz.
-if __name__ == "__main__":
+# consolidates all quizzes into a single function for easier access
+def all_quizzes():
+    geography_quiz()
+    animal_quiz()
+
+# defines the function to run a geography-specific quiz
+# It loads questions from the specified JSON file, filters them for geography-related questions, and runs the quiz.
+# the geography questions have an id with a g as the second character
+def geography_quiz():
     file_path = "data/PresetQuestions.json"
     questions = load_questions(file_path)
+    questions = [q for q in questions if q['id'][1] == 'G']
+    run_quiz(questions)
+
+# defines the function to run an animal-specific quiz
+# It loads questions from the specified JSON file, filters them for animal-related questions, and runs the quiz.
+# the animal questions have an id with an a as the second character
+def animal_quiz():
+    file_path = "data/PresetQuestions.json"
+    questions = load_questions(file_path)
+    questions = [q for q in questions if q['id'][1] == 'A']
     run_quiz(questions)
