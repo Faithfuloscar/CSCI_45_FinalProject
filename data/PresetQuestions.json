@@ -88,11 +88,102 @@
     "question": "What is the longest river in the United States?",
     "options": ["Mississippi River", "Missouri River", "Colorado River", "Rio Grande"],
     "answer": "Missouri River"
-  }
-]
-[
+  },
+
+  {
   "id": "qA001",
   "question": "What is the fastest land animal in the world?",
   "options": ["Cheetah", "Lion", "Tiger", "Leopard"],
   "answer": "Cheetah"
+  },
+  {
+    "id": "qA002",
+    "question": "What is the largest land animal in the world?",
+    "options": ["Elephant", "Giraffe", "Hippo", "Rhinoceros"],
+    "answer": "Elephant"
+  },
+  {
+    "id": "qA003",
+    "question": "What is the smallest land animal in the world?",
+    "options": ["Mouse", "Rabbit", "Squirrel", "Hamster"],
+    "answer": "Mouse"
+  },
+  {
+    "id": "qA004",
+    "question": "What is the fastest bird in the world?",
+    "options": ["Peregrine Falcon", "Eagle", "Ostrich", "Hummingbird"],
+    "answer": "Peregrine Falcon"
+  },
+  {
+    "id": "qA005",
+    "question": "What is the largest bird in the world?",
+    "options": ["Ostrich", "Eagle", "Albatross", "Condor"],
+    "answer": "Ostrich"
+  },
+  {
+    "id": "qA006",
+    "question": "What is the smallest bird in the world?",
+    "options": ["Hummingbird", "Sparrow", "Finch", "Wren"],
+    "answer": "Hummingbird"
+  },
+  {
+    "id": "qA007",
+    "question": "What is the most endangered animal in the world?",
+    "options": ["Javan Rhinoceros", "Amur Leopard", "Giant Panda", "Sumatran Tiger"],
+    "answer": "Javan Rhinoceros"
+  },
+  {
+    "id": "qA008",
+    "question": "What is the most common animal in the world?",
+    "options": ["Ant", "Rat", "Human", "Cattle"],
+    "answer": "Ant"
+  },
+  {
+    "id": "qA009",
+    "question": "What is the most intelligent animal in the world?",
+    "options": ["Dolphin", "Chimpanzee", "Elephant", "Crow"],
+    "answer": "Dolphin"
+  },
+  {
+    "id": "qA010",
+    "question": "What is the most social animal in the world?",
+    "options": ["Elephant", "Wolf", "Dolphin", "Ant"],
+    "answer": "Elephant"
+  },
+  {
+    "id": "qA011",
+    "question": "What is the most feared animal in the world?",
+    "options": ["Lion", "Tiger", "Shark", "Crocodile"],
+    "answer": "Shark"
+  },
+  {
+    "id": "qA012",
+    "question": "What is the most colorful animal in the world?",
+    "options": ["Peacock", "Parrot", "Flamingo", "Tiger"],
+    "answer": "Peacock"
+  },
+  {
+    "id": "qA013",
+    "question": "What is the most venomous animal in the world?",
+    "options": ["Box Jellyfish", "Black Mamba", "Blue-ringed Octopus", "Cone Snail"],
+    "answer": "Box Jellyfish"
+  },
+  {
+    "id": "qA014",
+    "question": "What is the most expensive animal in the world?",
+    "options": ["Arabian Horse", "Falcon", "Elephant", "Whale"],
+    "answer": "Arabian Horse"
+  },
+  {
+    "id": "qA015",
+    "question": "What is the most rare animal in the world?",
+    "options": ["Snow Leopard", "Red Panda", "Gorilla", "Orangutan"],
+    "answer": "Snow Leopard"
+  },
+  {
+    "id": "qA016",
+    "question": "What is the most migratory animal in the world?",
+    "options": ["Arctic Tern", "Wildebeest", "Caribou", "Monarch Butterfly"],
+    "answer": "Arctic Tern"
+  }
 ]
