@@ -1,5 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox
+# This imports from the file logic.py
+import logic
 
 #This is the main window which tells it how big it will be the color of the background and the title
 class TriviaGame:
@@ -56,7 +58,25 @@ class TriviaGame:
         genre_frame = tk.Frame(self.root, bg="#a0d6eb")
         genre_frame.pack(pady=20)
 
+        # button for animal quiz TODO: change the color to animal related image or something like that
+        animal_btn = tk.Button(
+            genre_frame,
+            text="Animal Quiz",
+            font=('Arial', 16),
+            bg="#5be9e9",
+            command=logic.animal_quiz
+        )
+        animal_btn.pack(pady=10)
 
+        # button for geography quiz TODO: change the color to geography related image or something like that
+        geography_btn = tk.Button(
+            genre_frame,
+            text="Geography Quiz",
+            font=('Arial', 16),
+            bg="#4eb94e",
+            command=logic.geography_quiz
+        )
+        geography_btn.pack(pady=10)
 
         back_btn = tk.Button(
             genre_frame,
