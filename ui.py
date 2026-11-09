@@ -2,6 +2,8 @@ import tkinter as tk
 from tkinter import messagebox
 # This imports from the file logic.py
 import logic
+import storage
+import json
 
 #This is the main window which tells it how big it will be the color of the background and the title
 class TriviaGame:
@@ -80,7 +82,7 @@ class TriviaGame:
 
         back_btn = tk.Button(
             genre_frame,
-            text="back to menu",
+            text="Back To Main Menu",
             font=('Arial', 14),
             bg="#ec4569",
             command=self.create_main_menu
@@ -89,28 +91,270 @@ class TriviaGame:
 
 
 # these below are place holders and will be used in the future of development:
-    
 # you will be able to put in information into the boxes to make your own quiz.
+
+# Below editor menu notes
+# Notes: There is still more to be worked on with the editor but I have a good amount of it in but I still want to add more to it.
+# Still more to fix with the editor, I added stuff as a place holder and will change it at a later time.
+# Adding notes for each thing will be made later
 
     def create_editor_menu(self):
         self.clear_screen()
 
-        main_Label = tk.Label(self.root, text="Editor", font=('Arial', 20, "bold"), bg="#a0d6eb")
+        main_Label = tk.Label(self.root, text="Quiz Creator", font=('Arial', 20, "bold"), bg="#a0d6eb")
         main_Label.pack(padx=20, pady=10)
 
         editor_frame = tk.Frame(self.root, bg="#a0d6eb")
         editor_frame.pack(pady=20)
 
+        #Input genre name
+        genre_label = tk.Label(editor_frame, text="Enter New Genre Name:", font=('Arial', 16, "bold"), bg="#a0d6eb")
+        genre_label.pack(pady=5)
+
+        genre_entry = tk.Entry(editor_frame, font=('Arial', 16), width=30)
+        genre_entry.pack(pady=10)
+
+        action_btn_frame = tk.Frame(editor_frame, bg="#a0d6eb")
+        action_btn_frame.pack(pady=10)
+        
+        next_btn = tk.Button(
+            action_btn_frame, 
+            text="Add Questions", 
+            font=('Arial', 16), 
+            bg="#4eb94e", 
+            fg="white",
+            command=lambda: self.lock_in_genre(genre_entry.get())
+        )
+        next_btn.pack(side=tk.LEFT, padx=10)
+
         back_btn = tk.Button(
-            editor_frame,
-            text="Back To Main Menu",
-            font=('Arial', 14),
-            bg="#ec4569",
+            action_btn_frame, 
+            text="Back To Main Menu", 
+            font=('Arial', 14), 
+            bg="#ec4569", 
+            fg="white", 
             command=self.create_main_menu
         )
-        back_btn.pack(pady=25)
+        back_btn.pack(side=tk.LEFT, padx=10)
 
-#this is how you be able to view your score of for the different exams/quizzes .
+    def lock_in_genre(self, genre_name):
+        if not genre_name.strip():
+            messagebox.showerror("Error", "Please input a genre name!")
+            return
+        
+        self.current_editing_genre = genre_name.strip()
+        self.current_list_questions = []
+        
+        self.create_question_builder_menu()
+
+#this is the window so that you can start building you own quiz
+    def create_question_builder_menu(self):
+        self.clear_screen()
+
+        title_text = f"Adding Questions to Genre: {self.current_editing_genre}"
+        title_Label = tk.Label(self.root, 
+            text=title_text, 
+            font=("Arial", 18, "bold"), 
+            bg="#a0d6eb"
+        )
+        title_Label.pack(pady=10)
+
+        main_container = tk.Frame(self.root,bg="#a0d6eb")
+        main_container.pack(
+            fill=tk.BOTH, 
+            expand=True, 
+            padx=20, 
+            pady=20
+            )
+
+        builder_frame = tk.Frame(main_container, bg="#a0d6eb")
+        builder_frame.pack(side=tk.LEFT,
+            fill=tk.BOTH, 
+            expand=True, 
+            padx=20, 
+            pady=20
+        )
+
+        #Input Questions Area
+        tk.Label(builder_frame, text="Enter Question:", font=('Arial', 16), bg="#a0d6eb").pack()
+        question_entry = tk.Entry(
+            builder_frame, 
+            font=('Arial', 14), 
+            width=40
+        )
+        question_entry.pack(pady=5, fill=tk.X)
+
+        #Input Options Area
+        tk.Label(builder_frame, text="Enter Options with comma separating each:", font=('Arial', 16), bg="#a0d6eb").pack(anchor=tk.W)
+        options_entry = tk.Entry(builder_frame, 
+            font=('Arial', 14), 
+            width=40
+        )
+        options_entry.pack(pady=5, fill=tk.X)
+
+        #Input Answer Area
+        tk.Label(builder_frame, 
+            text="Enter Correct Answer:", 
+            font=('Arial', 16), 
+            bg="#a0d6eb"
+        ).pack(anchor=tk.W)
+        answer_entry = tk.Entry(builder_frame, 
+            font=('Arial', 14), 
+            width=40
+        )
+        answer_entry.pack(pady=5, fill=tk.X)
+
+        #This displays the number of questions that have been added into the genre.
+        status_label = tk.Label(builder_frame, 
+            text="Questions Added: 0", 
+            font=('Arial', 14), 
+            bg="#a0d6eb", 
+            fg="red"
+        )
+        status_label.pack(pady=5)
+
+        btn_frame = tk.Frame(builder_frame, 
+            bg="#a0d6eb")
+        btn_frame.pack(pady=10, fill=tk.X)
+
+        right_panel = tk.Frame(main_container, bg="#a0d6eb")
+        right_panel.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=20)
+
+        preview_label = tk.Label(right_panel, text="Preview of Questions Added:", font=('Arial', 14, "bold"), bg="#a0d6eb")
+        preview_label.pack(anchor=tk.W)
+
+        right_frame = tk.Frame(right_panel, bg="#a0d6eb")
+        right_frame.pack(fill=tk.BOTH, expand=True, pady=10)
+
+        canvas = tk.Canvas(right_frame, bg="#a0d6eb")
+        scrollbar = tk.Scrollbar(right_frame, orient="vertical", command=canvas.yview)
+        scrollable_frame = tk.Frame(canvas, bg="#a0d6eb")
+
+        scrollable_frame.bind(
+            "<Configure>",
+            lambda : canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+
+        canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+        canvas.configure(yscrollcommand=scrollbar.set)
+
+        canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
+        def delete_question(index):
+            del self.current_list_questions[index]
+            status_label.config(text=f"Removed question {index + 1}")
+            refresh_preview_list()
+
+        def refresh_preview_list():
+            for widget in scrollable_frame.winfo_children():
+                widget.destroy()
+
+            for idx, question in enumerate(self.current_list_questions):
+                q_item = frame = tk.Frame(scrollable_frame, bg="#a0d6eb", bd=1, relief=tk.SOLID, padx=5, pady=5)
+                q_item.pack(fill=tk.X, expand=True, pady=2,padx=5)
+
+                txt = f"Question{idx+1}: {question['question']}\nAns: {question['answer']}"
+                lbl = tk.Label(q_item, 
+                    text=txt, 
+                    font=('Arial', 10), 
+                    bg="#f0f4f8", 
+                    justify=tk.LEFT, 
+                    anchor="w"
+                )
+                lbl.pack(side=tk.LEFT, fill=tk.X, expand=True)
+                
+                del_btn = tk.Button(
+                    q_item, 
+                    text="✕", 
+                    font=('Arial', 10, 'bold'), 
+                    bg="#ec4569", 
+                    fg="white", 
+                    bd=0, 
+                    padx=5,
+                    command=lambda idx=idx: delete_question(idx)
+                )
+                del_btn.pack(side=tk.RIGHT, padx=5)
+
+
+        def add_to_genre():
+            question_text = question_entry.get().strip()
+            options_text = options_entry.get().strip()
+            ans_text = answer_entry.get().strip()
+
+            if not question_text or not options_text or not ans_text:
+                messagebox.showerror("Error", "Please fill in all fields before adding a question!")
+                return
+
+            options_list = [opt.strip() for opt in options_text.split(',')]
+            if not options_list:
+                messagebox.showerror("Error", "Please input valid choices separated by commas!")
+                return
+
+            new_questions = {
+                "id": f"g{self.current_editing_genre}{len(self.current_list_questions)+1}",
+                "genre": self.current_editing_genre,
+                "question": question_text,
+                "options": options_list,
+                "answer": ans_text
+            }
+
+            self.current_list_questions.append(new_questions)
+
+            question_entry.delete(0, tk.END)
+            options_entry.delete(0, tk.END)
+            answer_entry.delete(0, tk.END)
+            status_label.config(text=f"Added question {len(self.current_list_questions)}")
+
+            refresh_preview_list()
+
+            self.root.update_idletasks()
+            canvas.yview_moveto(1.0)
+
+#This is the button to add a question in the Editor Menu
+        add_btn = tk.Button(
+            btn_frame,
+            text="Add Question",
+            font=('Arial', 14),
+            bg="#4eb94e", 
+            fg="white", 
+            command=add_to_genre
+        )
+        add_btn.pack(side=tk.LEFT, padx=10)
+
+#This is the button which saves all the questions in the Editor Menu
+        save_btn = tk.Button(
+            btn_frame, 
+            text="Save All Questions", 
+            font=('Arial', 14), 
+            bg="#5be9e9", 
+            fg="white", 
+            command=self.finalize_genre_save
+        )
+        save_btn.pack(side=tk.LEFT, padx=10)
+
+    def finalize_genre_save(self):
+        if not self.current_list_questions:
+            messagebox.showwarning("Warning", "You didnt add any questions to save yet!")
+            return
+
+        file_path = "data/NewUserQuestions.json"
+        existing_questions = []
+        try:
+            with open(file_path, 'r') as f:
+                existing_questions = json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+
+        existing_questions.extend(self.current_list_questions)
+
+        with open(file_path, 'w') as f:
+            json.dump(existing_questions, f, indent=4)
+
+        messagebox.showinfo("Success", f"Successfully saved {len(self.current_list_questions)} questions to '{self.current_editing_genre}'!")
+        self.create_main_menu()
+
+# this is how you be able to view your score of for the different exams/quizzes .
 
     def create_score_menu(self):
         self.clear_screen()
