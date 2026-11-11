@@ -92,6 +92,7 @@ class TriviaGame:
         back_btn.pack(pady=25)
 
     # this function will start the quiz based on the genre and load the questions based of Genre ID.
+    # Notes: Still need to add more to this but under this function will slowly keep adding throughout this week to it 11/11/2026
     def start_quiz(self, genre):
         self.current_genre = genre
         self.current_question_index = 0
