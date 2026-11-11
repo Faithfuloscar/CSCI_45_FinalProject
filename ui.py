@@ -66,7 +66,8 @@ class TriviaGame:
             text="Animal Quiz",
             font=('Arial', 16),
             bg="#5be9e9",
-            command=logic.animal_quiz
+            # this command will start the animal quiz when the button is clicked
+            command=lambda: self.start_quiz("Animal Quiz")
         )
         animal_btn.pack(pady=10)
 
@@ -76,7 +77,8 @@ class TriviaGame:
             text="Geography Quiz",
             font=('Arial', 16),
             bg="#4eb94e",
-            command=logic.geography_quiz
+            # this command will start the geography quiz when the button is clicked
+            command=lambda: self.start_quiz("Geography Quiz")
         )
         geography_btn.pack(pady=10)
 
@@ -88,6 +90,24 @@ class TriviaGame:
             command=self.create_main_menu
         )
         back_btn.pack(pady=25)
+
+    # this function will start the quiz based on the genre and load the questions based of Genre ID.
+    def start_quiz(self, genre):
+        self.current_genre = genre
+        self.current_question_index = 0
+        self.score = 0
+
+        # Loads questions from the JSON file
+        from pathlib import Path
+        file_path = Path("data/PresetQuestions.json")
+        questions = logic.load_questions(file_path)
+
+        # Filters out the questions based of Genre ID
+        if genre == "Animal Quiz":
+            self.questions = [q for q in questions if q['id'][1] == 'A']
+        elif genre == "Geography Quiz":
+            self.questions = [q for q in questions if q['id'][1] == 'G']
+
 
 
 # these below are place holders and will be used in the future of development:
