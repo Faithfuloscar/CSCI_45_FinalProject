@@ -9,10 +9,12 @@ import json
 class TriviaGame:
     def __init__(self, root):
         self.root = root
+
+        self.Menu_bg = "#a0d6eb"
         
         self.root.title("Trivia Game")
         self.root.geometry("850x500")
-        self.root.configure(bg="#a0d6eb")
+        self.root.configure(bg=self.Menu_bg)
         
         self.create_main_menu()
 
@@ -25,10 +27,10 @@ class TriviaGame:
     def create_main_menu(self):
         self.clear_screen()
 
-        main_Label = tk.Label(self.root, text="Trivia Game", font=('Arial', 20, "bold"), bg="#a0d6eb")
+        main_Label = tk.Label(self.root, text="Trivia Game", font=('Arial', 20, "bold"), bg=self.Menu_bg)
         main_Label.pack(padx=20, pady=10)
 
-        buttonframe = tk.Frame(self.root, bg="#a0d6eb")
+        buttonframe = tk.Frame(self.root, bg=self.Menu_bg)
         buttonframe.columnconfigure(0, weight=1)
         buttonframe.columnconfigure(1, weight=1)
         buttonframe.columnconfigure(2, weight=1)
@@ -115,6 +117,9 @@ class TriviaGame:
 # you will be able to put in information into the boxes to make your own quiz.
 
 # Below editor menu notes
+#New note 11/12/26, The editor seems to be almost done but I want to add a way to set a custom color for the text and background
+# also might need to make sure that genre ids dont conflict / Other than that it seems complete.
+
 # Notes: There is still more to be worked on with the editor but I have a good amount of it in but I still want to add more to it.
 # Still more to fix with the editor, I added stuff as a place holder and will change it at a later time.
 # Adding notes for each thing will be made later
@@ -135,11 +140,11 @@ class TriviaGame:
         genre_entry = tk.Entry(editor_frame, font=('Arial', 16), width=30)
         genre_entry.pack(pady=10)
 
-        action_btn_frame = tk.Frame(editor_frame, bg="#a0d6eb")
-        action_btn_frame.pack(pady=10)
+        next_btn_frame = tk.Frame(editor_frame, bg="#a0d6eb")
+        next_btn_frame.pack(pady=10)
         
         next_btn = tk.Button(
-            action_btn_frame, 
+            next_btn_frame, 
             text="Add Questions", 
             font=('Arial', 16), 
             bg="#4eb94e", 
@@ -148,8 +153,9 @@ class TriviaGame:
         )
         next_btn.pack(side=tk.LEFT, padx=10)
 
+#Back to the main menu button
         back_btn = tk.Button(
-            action_btn_frame, 
+            next_btn_frame, 
             text="Back To Main Menu", 
             font=('Arial', 14), 
             bg="#ec4569", 
@@ -158,6 +164,7 @@ class TriviaGame:
         )
         back_btn.pack(side=tk.LEFT, padx=10)
 
+#takess the genre that you filled in and and you start adding questions to it and if you leave it blank it give you a warning.
     def lock_in_genre(self, genre_name):
         if not genre_name.strip():
             messagebox.showerror("Error", "Please input a genre name!")
@@ -191,12 +198,12 @@ class TriviaGame:
         builder_frame = tk.Frame(main_container, bg="#a0d6eb")
         builder_frame.pack(side=tk.LEFT,
             fill=tk.BOTH, 
-            expand=True, 
+            expand=False, 
             padx=20, 
             pady=20
         )
 
-        #Input Questions Area
+#Input Questions Area
         tk.Label(builder_frame, text="Enter Question:", font=('Arial', 16), bg="#a0d6eb").pack()
         question_entry = tk.Entry(
             builder_frame, 
@@ -205,7 +212,7 @@ class TriviaGame:
         )
         question_entry.pack(pady=5, fill=tk.X)
 
-        #Input Options Area
+#Input Options Area
         tk.Label(builder_frame, text="Enter Options with comma separating each:", font=('Arial', 16), bg="#a0d6eb").pack(anchor=tk.W)
         options_entry = tk.Entry(builder_frame, 
             font=('Arial', 14), 
@@ -213,7 +220,7 @@ class TriviaGame:
         )
         options_entry.pack(pady=5, fill=tk.X)
 
-        #Input Answer Area
+#Input Answer Area
         tk.Label(builder_frame, 
             text="Enter Correct Answer:", 
             font=('Arial', 16), 
@@ -225,7 +232,7 @@ class TriviaGame:
         )
         answer_entry.pack(pady=5, fill=tk.X)
 
-        #This displays the number of questions that have been added into the genre.
+#This displays the number of questions that have been added into the genre.
         status_label = tk.Label(builder_frame, 
             text="Questions Added: 0", 
             font=('Arial', 14), 
@@ -238,10 +245,15 @@ class TriviaGame:
             bg="#a0d6eb")
         btn_frame.pack(pady=10, fill=tk.X)
 
+# The below things are what gets shown on the right side of the editor menu so you can see what was already added.
         right_panel = tk.Frame(main_container, bg="#a0d6eb")
         right_panel.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=20)
 
-        preview_label = tk.Label(right_panel, text="Preview of Questions Added:", font=('Arial', 14, "bold"), bg="#a0d6eb")
+        preview_label = tk.Label(right_panel, 
+            text="Preview of Questions Added:", 
+            font=('Arial', 14, "bold"), 
+            bg="#a0d6eb"
+        )
         preview_label.pack(anchor=tk.W)
 
         right_frame = tk.Frame(right_panel, bg="#a0d6eb")
@@ -251,17 +263,30 @@ class TriviaGame:
         scrollbar = tk.Scrollbar(right_frame, orient="vertical", command=canvas.yview)
         scrollable_frame = tk.Frame(canvas, bg="#a0d6eb")
 
+# This allows the user to scoll throught the question
         scrollable_frame.bind(
             "<Configure>",
-            lambda : canvas.configure(scrollregion=canvas.bbox("all"))
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
         )
 
-        canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+        canvas_window = canvas.create_window((2, 2), window=scrollable_frame, anchor="nw")
         canvas.configure(yscrollcommand=scrollbar.set)
 
-        canvas.pack(side="left", fill="both", expand=True)
+        canvas.bind(
+            "<Configure>",
+            lambda e: canvas.itemconfig(canvas_window, width=e.width - 4)
+        )
         scrollbar.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
 
+        def on_mousewheel(event):
+            if scrollable_frame.winfo_reqheight() > canvas.winfo_height():
+                canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+        canvas.bind("<Enter>", lambda e: canvas.bind_all("<MouseWheel>", on_mousewheel))
+        canvas.bind("<Leave>", lambda e: canvas.unbind_all ("<MouseWheel>"))
+
+#This is how you will be able to delete questions that you have add in the genre
         def delete_question(index):
             del self.current_list_questions[index]
             status_label.config(text=f"Removed question {index + 1}")
@@ -271,20 +296,21 @@ class TriviaGame:
             for widget in scrollable_frame.winfo_children():
                 widget.destroy()
 
+            if not self.current_list_questions:
+                tk.Label(
+                    scrollable_frame,
+                    text="No questions added yet.",
+                    font=('Arial', 12, 'bold'),
+                    bg="#a0d6eb",
+                    fg="#1D1C1C"
+                ).pack(pady=20)
+                canvas.yview_moveto(0)
+                return
+
             for idx, question in enumerate(self.current_list_questions):
                 q_item = frame = tk.Frame(scrollable_frame, bg="#a0d6eb", bd=1, relief=tk.SOLID, padx=5, pady=5)
                 q_item.pack(fill=tk.X, expand=True, pady=2,padx=5)
 
-                txt = f"Question{idx+1}: {question['question']}\nAns: {question['answer']}"
-                lbl = tk.Label(q_item, 
-                    text=txt, 
-                    font=('Arial', 10), 
-                    bg="#f0f4f8", 
-                    justify=tk.LEFT, 
-                    anchor="w"
-                )
-                lbl.pack(side=tk.LEFT, fill=tk.X, expand=True)
-                
                 del_btn = tk.Button(
                     q_item, 
                     text="✕", 
@@ -298,6 +324,21 @@ class TriviaGame:
                 del_btn.pack(side=tk.RIGHT, padx=5)
 
 
+                formatted_options = ", ".join(question['options'])
+                txt = f"Q{idx+1}: {question['question']}\nOptions: {formatted_options}\nAns: {question['answer']}"
+                lbl = tk.Label(q_item, 
+                    text=txt, 
+                    font=('Arial', 10, 'bold'), 
+                    bg="#cadfe7", 
+                    justify=tk.LEFT, 
+                    anchor="w",
+                    wraplength=165
+                )
+                lbl.pack(side=tk.LEFT, fill=tk.X, expand=True)
+
+        refresh_preview_list()
+                
+#The user puts their info inside the boxes and checks if it was done correctly
         def add_to_genre():
             question_text = question_entry.get().strip()
             options_text = options_entry.get().strip()
@@ -312,8 +353,9 @@ class TriviaGame:
                 messagebox.showerror("Error", "Please input valid choices separated by commas!")
                 return
 
+#This is the format that will be put in the user json file
             new_questions = {
-                "id": f"g{self.current_editing_genre}{len(self.current_list_questions)+1}",
+                "id": f"Preset_g{self.current_editing_genre}{len(self.current_list_questions)+1}",
                 "genre": self.current_editing_genre,
                 "question": question_text,
                 "options": options_list,
@@ -354,6 +396,7 @@ class TriviaGame:
         )
         save_btn.pack(side=tk.LEFT, padx=10)
 
+#This is how we are going to save the questions that are added from the Editor Menu
     def finalize_genre_save(self):
         if not self.current_list_questions:
             messagebox.showwarning("Warning", "You didnt add any questions to save yet!")
