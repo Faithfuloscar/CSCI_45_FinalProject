@@ -102,7 +102,7 @@ class TriviaGame:
 
         # Loads questions from the JSON file
         from pathlib import Path
-        file_path = Path("data/PresetQuestions.json")
+        file_path = Path(__file__).parent / "data" / "PresetQuestions.json"
         questions = logic.load_questions(file_path)
 
         # Filters out the questions based of Genre ID
@@ -111,6 +111,31 @@ class TriviaGame:
         elif genre == "Geography Quiz":
             self.questions = [q for q in questions if q['id'][1] == 'G']
 
+        self.show_question()
+
+    def show_question(self):
+        if self.current_question_index < len(self.questions):
+            question = self.questions[self.current_question_index]
+            self.clear_screen()
+
+            question_label = tk.Label(self.root, text=question['question'], font=('Arial', 16), bg="#a0d6eb")
+            question_label.pack(pady=20)
+
+            options_frame = tk.Frame(self.root, bg="#a0d6eb")
+            options_frame.pack(pady=10)
+
+            for option in question['options']:
+                option_btn = tk.Button(
+                    options_frame,
+                    text=option,
+                    font=('Arial', 14),
+                    bg="#5be9e9",
+                    command=lambda opt=option: self.check_answer(opt)
+                )
+                option_btn.pack(pady=5, fill=tk.X)
+
+        else:
+            self.show_final_score()
 
 
 # these below are place holders and will be used in the future of development:
