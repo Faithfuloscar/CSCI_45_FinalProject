@@ -113,6 +113,7 @@ class TriviaGame:
 
         self.show_question()
 
+    # this function will show the question and the options for the user to select from.
     def show_question(self):
         if self.current_question_index < len(self.questions):
             question = self.questions[self.current_question_index]
@@ -130,6 +131,8 @@ class TriviaGame:
                     text=option,
                     font=('Arial', 14),
                     bg="#5be9e9",
+                    # This command will check if the answer is correct and move to the next question
+                    # TODO:  define the function check_answer to handle the answer checking and scoring logic
                     command=lambda opt=option: self.check_answer(opt)
                 )
                 option_btn.pack(pady=5, fill=tk.X)

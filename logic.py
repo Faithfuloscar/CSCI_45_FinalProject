@@ -37,7 +37,8 @@ def all_quizzes():
 # It loads questions from the specified JSON file, filters them for geography-related questions, and runs the quiz.
 # the geography questions have an id with a g as the second character
 def geography_quiz():
-    file_path = "data/PresetQuestions.json"
+    from pathlib import Path
+    file_path = Path(__file__).parent / "data" / "PresetQuestions.json"
     questions = load_questions(file_path)
     questions = [q for q in questions if q['id'][1] == 'G']
     run_quiz(questions)
@@ -46,7 +47,8 @@ def geography_quiz():
 # It loads questions from the specified JSON file, filters them for animal-related questions, and runs the quiz.
 # the animal questions have an id with an a as the second character
 def animal_quiz():
-    file_path = "data/PresetQuestions.json"
+    from pathlib import Path
+    file_path = Path(__file__).parent / "data" / "PresetQuestions.json"
     questions = load_questions(file_path)
     questions = [q for q in questions if q['id'][1] == 'A']
     run_quiz(questions)
