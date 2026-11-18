@@ -139,6 +139,31 @@ class TriviaGame:
 
         else:
             self.show_final_score()
+    # this function will check if the answer is correct and update the score accordingly.
+    def check_answer(self, selected_option):
+        correct_answer = self.questions[self.current_question_index]['answer']
+        if selected_option == correct_answer:
+            self.score += 1
+
+        self.current_question_index += 1
+        self.show_question()
+
+    # this function will show the final score after the quiz is completed.
+    def show_final_score(self):
+        self.clear_screen()
+
+        score_label = tk.Label(self.root, text=f"Your Score: {self.score}/{len(self.questions)}", font=('Arial', 20, "bold"), bg="#a0d6eb")
+        score_label.pack(pady=20)
+
+        # This button will take the user back to the main menu after viewing their score
+        back_btn = tk.Button(
+            self.root,
+            text="Back To Main Menu",
+            font=('Arial', 14),
+            bg="#ec4569",
+            command=self.create_main_menu
+        )
+        back_btn.pack(pady=25)
 
 
 # these below are place holders and will be used in the future of development:
