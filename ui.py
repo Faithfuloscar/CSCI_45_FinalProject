@@ -228,7 +228,7 @@ class TriviaGame:
 
         next_btn_frame = tk.Frame(editor_frame, bg="#a0d6eb")
         next_btn_frame.pack(pady=10)
-        
+#Button to next
         next_btn = tk.Button(
             next_btn_frame, 
             text="Add Questions", 
@@ -299,7 +299,11 @@ class TriviaGame:
         question_entry.pack(pady=5, fill=tk.X)
 
 #Input Options Area
-        tk.Label(builder_frame, text="Enter Options with comma separating each:", font=('Arial', 16), bg="#a0d6eb").pack(anchor=tk.W)
+        tk.Label(builder_frame, 
+        text="Enter Options with comma separating each:", 
+        font=('Arial', 16), 
+        bg="#a0d6eb"
+        ).pack(anchor=tk.W)
         options_entry = tk.Entry(builder_frame, 
             font=('Arial', 14), 
             width=40
@@ -311,7 +315,7 @@ class TriviaGame:
             text="Enter Correct Answer:", 
             font=('Arial', 16), 
             bg="#a0d6eb"
-        ).pack(anchor=tk.W)
+        ).pack()
         answer_entry = tk.Entry(builder_frame, 
             font=('Arial', 14), 
             width=40
@@ -502,6 +506,28 @@ class TriviaGame:
             command=self.finalize_genre_save
         )
         save_btn.pack(side=tk.LEFT, padx=10)
+
+#This will let you go back but it is a safety net so you can verify before going back
+        def confirm_go_back_genre():
+            if self.current_list_questions:
+                answer = messagebox.askyesno(
+                    "Confirm Go Back",
+                    "Are you sure you want to go back? Any unsaved questions will be lost."
+            )
+                if not answer:
+                    return
+            self.create_editor_menu()
+
+#Back to the genre menubutton
+        back_btn = tk.Button(
+            btn_frame, 
+            text="Go Back", 
+            font=('Arial', 14), 
+            bg="#ec4569", 
+            fg="white", 
+            command=confirm_go_back_genre
+        )
+        back_btn.pack(side=tk.LEFT, padx=10)
 
     # This is how we are going to save the questions that are added from the Editor Menu
     def finalize_genre_save(self):
