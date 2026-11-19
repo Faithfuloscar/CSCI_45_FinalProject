@@ -424,7 +424,7 @@ class TriviaGame:
 
         refresh_preview_list()
                 
-#The user puts their info inside the boxes and checks if it was done correctly
+        #The user puts their info inside the boxes and checks if it was done correctly
         def add_to_genre():
             question_text = question_entry.get().strip()
             options_text = options_entry.get().strip()
@@ -435,18 +435,39 @@ class TriviaGame:
                 return
 
             options_list = [opt.strip() for opt in options_text.split(',')]
-            if not options_list:
-                messagebox.showerror("Error", "Please input valid choices separated by commas!")
+            if len(options_list) != 4 or any(not opt for opt in options_list):
+                messagebox.showerror(
+                    "Error",
+                    "Please enter exactly four non-empty answer choices."
+                 )
                 return
 
-#This is the format that will be put in the user json file
+            if ans_text not in options_list:
+                messagebox.showerror(
+                    "Error",
+                    "The correct answer must match one of the four options."
+                )
+                return
+            
+            # Gets the previously saved questions and the questions currently being created
+            existing_questions = (
+                storage.load_user_questions()
+                + self.current_list_questions
+            )
+            # Generates a unique id based on the genre
+            new_question_id = storage.create_id(
+                self.current_editing_genre,
+                existing_questions
+            )
+            # Creates the new question dictionary
             new_questions = {
-                "id": f"Preset_g{self.current_editing_genre}{len(self.current_list_questions)+1}",
+                "id": new_question_id,
                 "genre": self.current_editing_genre,
                 "question": question_text,
                 "options": options_list,
                 "answer": ans_text
             }
+
 
             self.current_list_questions.append(new_questions)
 
@@ -482,27 +503,33 @@ class TriviaGame:
         )
         save_btn.pack(side=tk.LEFT, padx=10)
 
-#This is how we are going to save the questions that are added from the Editor Menu
+    # This is how we are going to save the questions that are added from the Editor Menu
     def finalize_genre_save(self):
         if not self.current_list_questions:
-            messagebox.showwarning("Warning", "You didnt add any questions to save yet!")
+            messagebox.showwarning(
+                "Warning",
+                "You didn't add any questions to save yet!"
+            )
             return
-
-        file_path = "data/NewUserQuestions.json"
-        existing_questions = []
         try:
-            with open(file_path, 'r') as f:
-                existing_questions = json.load(f)
-        except (FileNotFoundError, json.JSONDecodeError):
-            pass
+            # Checks whether the genre is valid and unused
+            storage.create_genre(self.current_editing_genre)
 
-        existing_questions.extend(self.current_list_questions)
+            # Saves all created questions to the JSON file
+            storage.save_user_questions(self.current_list_questions)
 
-        with open(file_path, 'w') as f:
-            json.dump(existing_questions, f, indent=4)
+            # 
+            messagebox.showinfo(
+                "Success",
+                f"Successfully saved {len(self.current_list_questions)} "
+                f"questions to '{self.current_editing_genre}'!"
+            )
 
-        messagebox.showinfo("Success", f"Successfully saved {len(self.current_list_questions)} questions to '{self.current_editing_genre}'!")
-        self.create_main_menu()
+            self.create_main_menu()
+
+        except (ValueError, TypeError, OSError) as error:
+            messagebox.showerror("Error", str(error))
+
 
 # this is how you be able to view your score of for the different exams/quizzes .
 

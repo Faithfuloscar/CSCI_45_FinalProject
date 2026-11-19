@@ -2,69 +2,137 @@
 # The goal is to be able to create and store new questions in the NewUserQuestions file.
 # We also want to be able to retrieve and load questions from the NewUserQuestions file.
 import json
-
 from logic import load_questions
+from pathlib import Path
 
-"""
-# defines the function to create a new question dictionary
-# The function takes an id, question, options, and answer, and returns a dictionary representing the question.
-def create_question(id, question, options, answer):
-    return {
-        "id": id,
-        "question": question,
-        "options": options,
-        "answer": answer
-    }
-"""
+# Pathway to the locally saved user questions
+DATA_FOLDER = Path(__file__).resolve().parent / "data"
+USER_FILE = DATA_FOLDER / "NewUserQuestions.json"
 
-# defines the function to create a new genre dictionary
-# The function will create the genre to be used in the NewUserQuestions file. It will take a genre and return a dictionary representing the genre.
-# must also ensure that the genre is a string and not empty. If it is not a string or is empty, it will raise a ValueError.
-# the function will check if the genre is available in both the NewUserQuestions file and the PresetQuestions file. 
-# If it is not available, it will return an error message. 
+def load_user_questions():
+
+    # If the file doesn't exist, there are not questions saved
+    if not USER_FILE.exists():
+        return []
+
+    # an empty file also means no questions saved
+    if USER_FILE.stat().st_size == 0:
+        return[]
+
+    try:
+        with open(USER_FILE, "r", encoding="utf-8") as file:
+            questions = json.load(file)
+
+        if not isinstance(questions,list):
+            raise ValueError("Question storage must contain a list!")
+
+        return questions
+
+    except json.JSONDecodeError:
+        raise ValueError("The user questions file contains invalid JSON")
+
+def save_user_questions(new_questions):
+    DATA_FOLDER.mkdir(parents=True, exist_ok=True)
+
+    existing_questions = load_user_questions()
+    # Makes a collection of all the used ids
+    existing_ids = {q["id"] for q in existing_questions}
+
+    # Makes a collection of the ids from new questions
+    new_ids = [q["id"] for q in new_questions]
+
+    # Prevents the possibility of dublicate ids being generated
+    if len(new_ids) != len(set(new_ids)):
+        raise ValueError("Duplicate ids have been detected")
+
+    # Prevents conflicts with already saved questions
+    if any(qid in existing_ids for qid in new_ids):
+        raise ValueError("Question Id exists")
+
+    existing_questions.extend(new_questions)
+
+    with open(USER_FILE, "w", encoding="utf-8") as file:
+        json.dump(existing_questions, file, indent=4)
+
+
 def create_genre(genre):
     if not isinstance(genre, str):
-        raise TypeError("Genre must be a word.")
+        raise TypeError("Genre must be a string.")
+    genre = genre.strip()
     if not genre:
         raise ValueError("Please input a genre.")
-    if any(q['id'][1] == genre[0].upper() for q in load_questions("data/NewUserQuestions.json")):
-        raise ValueError("Genre was already used.")
-    if any(q['id'][1] == genre[0].upper() for q in load_questions("data/PresetQuestions.json")):
-        raise ValueError("Genre already exists thanks to the developers.")
-    return {
-        "genre": genre
-    }
+    existing_questions = load_user_questions()
+    if any(
+        q.get("genre", "").lower() == genre.lower()
+        for q in existing_questions
+    ):
+        raise ValueError("Genre already exists.")
 
-# defines the function used to create a id based off the genre of the question and the number of questions already in the NewUserQuestions file.
-# The function takes a genre and a list of existing questions, and returns a new id for the question. The format of the id is "q[genre][number]", 
-# where [genre] is the first character of the genre and [number] is the count of existing questions in that genre plus one.
-# if the first character of the genre is not a letter, it will return an error message.
-# if the first character of the genre is a letter, it will check it's available and return the id in the format "q[genre][number]".
-# if it is not available, it will add the second letter of the genre to the id and check again until it finds an available id.
-# the function will raise a ValueError if the id is used in either the NewUserQuestions file or the PresetQuestions file. 
+    # Prevent custom genres from conflicting with preset genres
+    if genre.lower() in ("animal", "animals", "animal quiz",
+                         "geography", "geography quiz"):
+        raise ValueError("This genre already exists in the preset quizzes.")
+
+    return {"genre": genre}
+
+
+def create_genre_code(genre, existing_questions):
+    genre = genre.strip().upper()
+    if not genre or not genre[0].isalpha():
+        raise ValueError("Genre must begin with a letter.")
+    # Reuse the code already assigned to this genre
+    for question in existing_questions:
+        if question.get("genre", "").casefold() == genre.casefold():
+            question_id = question["id"]
+            return question_id[1:].rstrip("0123456789")
+    # Get existing codes from user and preset questions
+    all_questions = existing_questions.copy()
+    preset_file = DATA_FOLDER / "PresetQuestions.json"
+    if preset_file.exists():
+        all_questions.extend(load_questions(preset_file))
+    used_codes = set()
+    for question in all_questions:
+        question_id = question["id"]
+        if question_id.startswith("q"):
+            code = question_id[1:].rstrip("0123456789")
+            used_codes.add(code)
+
+    # Find the first available prefix
+    for length in range(1, len(genre) + 1):
+        code = genre[:length]
+
+        if code not in used_codes:
+            return code
+
+    raise ValueError("No available genre code.")
+
+
+
+
 def create_id(genre, existing_questions):
-    if not genre[0].isalpha():
-        raise ValueError("Invalid genre. The first character must be a letter.")
-    count = sum(1 for q in existing_questions if q['id'][1] == genre[0].upper())
-    new_id = f"q{genre[0].upper()}{count + 1}"
-    while any(q['id'] == new_id for q in existing_questions):
-        if len(genre) > 1:
-            new_id = f"q{genre[0].upper()}{genre[1].upper()}{count + 1}"
-        else:
-            raise ValueError("No available ID for the given genre.")
-    return new_id
+    genre = genre.strip()
 
-"""
-# defines the function to save a list of questions to a JSON file
-# The function takes a file path and a list of questions, and writes them to the specified JSON file.
-def save_questions(file_path, questions):
-    with open(file_path, 'w') as f:
-        json.dump(questions, f, indent=4)
+    if not genre:
+        raise ValueError("Genre cannot be empty.")
 
-# defines the function to load a list of questions from a JSON file
-# The function takes a file path, reads the JSON file, and returns a list of questions.
-def load_questions(file_path):
-    with open(file_path, 'r') as f:
-        questions = json.load(f)
-    return questions
-"""
+    code = create_genre_code(genre, existing_questions)
+
+    # Find the highest question number for this genre
+    numbers = []
+
+    for question in existing_questions:
+        question_id = question["id"]
+
+        prefix = f"q{code}"
+
+        if question_id.startswith(prefix):
+            suffix = question_id[len(prefix):]
+
+            if suffix.isdigit():
+                numbers.append(int(suffix))
+
+    next_number = max(numbers, default=0) + 1
+
+    return f"q{code}{next_number:03d}"
+
+
