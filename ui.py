@@ -68,6 +68,8 @@ class TriviaGame:
             text="Animal Quiz",
             font=('Arial', 16),
             bg="#5be9e9",
+            width=25,
+            height=2,
             # this command will start the animal quiz when the button is clicked
             command=lambda: self.start_quiz("Animal Quiz")
         )
@@ -79,6 +81,8 @@ class TriviaGame:
             text="Geography Quiz",
             font=('Arial', 16),
             bg="#4eb94e",
+            width=25,
+            height=2,
             # this command will start the geography quiz when the button is clicked
             command=lambda: self.start_quiz("Geography Quiz")
         )
@@ -89,6 +93,8 @@ class TriviaGame:
             text="Back To Main Menu",
             font=('Arial', 14),
             bg="#ec4569",
+            width=25,
+            height=2,
             command=self.create_main_menu
         )
         back_btn.pack(pady=25)
@@ -124,26 +130,45 @@ class TriviaGame:
             options_frame = tk.Frame(self.root, bg="#a0d6eb")
             options_frame.pack(pady=10)
 
+            self.answer_buttons = []
+
             for option in question['options']:
                 option_btn = tk.Button(
                     options_frame,
                     text=option,
                     font=('Arial', 14),
                     bg="#5be9e9",
+                    width=35,
+                    height=2,
+                    wraplength=380,
                     # This command will check if the answer is correct and move to the next question
-                    # TODO:  define the function check_answer to handle the answer checking and scoring logic
                     command=lambda opt=option: self.check_answer(opt)
                 )
-                option_btn.pack(pady=5, fill=tk.X)
+                self.answer_buttons.append(option_btn)
+                option_btn.pack(pady=5)
 
         else:
             self.show_final_score()
     # this function will check if the answer is correct and update the score accordingly.
     def check_answer(self, selected_option):
         correct_answer = self.questions[self.current_question_index]['answer']
+
+        # this will check if the answer is correct and update the score accordingly
         if selected_option == correct_answer:
             self.score += 1
 
+        # this will prevent the user from clicking multiple choices
+        for btn in self.answer_buttons:
+            btn.config(command=lambda: None)
+
+            if btn.cget("text") == selected_option:
+                if selected_option == correct_answer:
+                    btn.config(bg="green")
+                else:
+                    btn.config(bg="red")
+        self.root.after(500, self.next_question)
+
+    def next_question(self):
         self.current_question_index += 1
         self.show_question()
 
