@@ -94,7 +94,6 @@ class TriviaGame:
         back_btn.pack(pady=25)
 
     # this function will start the quiz based on the genre and load the questions based of Genre ID.
-    # Notes: Still need to add more to this but under this function will slowly keep adding throughout this week to it 11/11/2026
     def start_quiz(self, genre):
         self.current_genre = genre
         self.current_question_index = 0
@@ -154,6 +153,15 @@ class TriviaGame:
 
         score_label = tk.Label(self.root, text=f"Your Score: {self.score}/{len(self.questions)}", font=('Arial', 20, "bold"), bg="#a0d6eb")
         score_label.pack(pady=20)
+
+        # This will display if the user passed or failed based on a 70% passing score
+        passing_score = 0.7 * len(self.questions)
+
+        if self.score >= passing_score:
+            result_label = tk.Label(self.root, text="Congratulations! You passed!", font=('Arial', 16, "bold"), bg="#a0d6eb", fg="green")
+        else:
+            result_label = tk.Label(self.root, text="Sorry, you failed better luck next time.", font=('Arial', 16, "bold"), bg="#a0d6eb", fg="red")
+        result_label.pack(pady=10)
 
         # This button will take the user back to the main menu after viewing their score
         back_btn = tk.Button(
