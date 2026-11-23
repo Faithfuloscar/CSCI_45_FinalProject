@@ -1,5 +1,8 @@
 import tkinter as tk
 from tkinter import messagebox
+# using Pillow to display images
+from PIL import Image, ImageTk, ImageOps
+from pathlib import Path
 # This imports from the file logic.py
 import logic
 import storage
@@ -10,24 +13,26 @@ class TriviaGame:
     def __init__(self, root):
         self.root = root
 
-        self.Menu_bg = "#a0d6eb"
+        self.Menu_bg = "#386FA4"
         
         self.root.title("Trivia Game")
-        self.root.geometry("850x500")
+        self.root.geometry("850x700")
         self.root.configure(bg=self.Menu_bg)
         
         self.create_main_menu()
 
-#This is going below this is going to allow for the window to be clear so it can go to the next window.
-
+#below this is going to allow for the window to be clear so it can go to the next window.
     def clear_screen(self):
+        self.root.unbind("<Configure>")
+
         for widget in self.root.winfo_children():
             widget.destroy()
 
+# This function creates the main menu
     def create_main_menu(self):
         self.clear_screen()
 
-        main_Label = tk.Label(self.root, text="Trivia Game", font=('Arial', 20, "bold"), bg=self.Menu_bg)
+        main_Label = tk.Label(self.root, text="Trivia Game", font=('Arial', 40, "bold"), bg=self.Menu_bg, fg="#E9CF5B")
         main_Label.pack(padx=20, pady=10)
 
         buttonframe = tk.Frame(self.root, bg=self.Menu_bg)
@@ -51,43 +56,99 @@ class TriviaGame:
 
         buttonframe.pack(padx=40, pady=50)
 
-#creates the genre menu so you can select each of the different genres
+# This function creates the quiz screen
+    def create_quiz_screen(self):
+        self.clear_screen()
+        self.quiz_frame =tk.Frame(
+            self.root,
+            bg="#386FA4"
+        )
+        self.quiz_frame.pack(pady=20)
 
+
+# This function creates the buttons in images
+    def create_image_button(self, parent, text, image_name, command):
+        image_path = Path(__file__).resolve().parent / "images" / image_name
+
+        with Image.open(image_path) as image:
+            resized_image = ImageOps.fit(
+                image,
+                (300, 100),
+                method=Image.Resampling.LANCZOS
+            )
+
+        button_image = ImageTk.PhotoImage(resized_image)
+
+        button = tk.Button(
+            parent,
+            image=button_image,
+            text=text,
+            compound="center",
+            font=("Arial", 20, "bold"),
+            fg="#F8E9C9",
+            command=command
+        )
+
+        button.image = button_image
+
+        return button
+
+
+#creates the genre menu so you can select each of the different genres
     def create_genre_menu(self):
         self.clear_screen()
 
-        title_Label = tk.Label(self.root, text="Select a Quiz Genre", font=("Arial", 22, "bold"), bg="#a0d6eb")
+        title_Label = tk.Label(self.root, text="Select a Quiz Genre", font=("Arial", 40, "bold"),bg="#386FA4", fg="#E9CF5B")
         title_Label.pack(pady=20)
 
-        genre_frame = tk.Frame(self.root, bg="#a0d6eb")
+        genre_frame = tk.Frame(self.root, bg="#386Fa4")
         genre_frame.pack(pady=20)
 
+        # loading the questions that users have created
+        user_questions = storage.load_user_questions()
+
+        # used to collect the unique genre names
+        custom_genres = sorted({
+            question["genre"]
+            for question in user_questions
+            if question.get("genre")
+        })
+
         # button for animal quiz TODO: change the color to animal related image or something like that
-        animal_btn = tk.Button(
+        animal_btn = self.create_image_button(
             genre_frame,
-            text="Animal Quiz",
-            font=('Arial', 16),
-            bg="#5be9e9",
-            width=25,
-            height=2,
+            "Animal Quiz",
+            "Animal_Background.jpg",
             # this command will start the animal quiz when the button is clicked
             command=lambda: self.start_quiz("Animal Quiz")
         )
-        animal_btn.pack(pady=10)
+        animal_btn.pack(pady=5)
 
         # button for geography quiz TODO: change the color to geography related image or something like that
-        geography_btn = tk.Button(
+        geography_btn = self.create_image_button(
             genre_frame,
-            text="Geography Quiz",
-            font=('Arial', 16),
-            bg="#4eb94e",
-            width=25,
-            height=2,
+            "Geography Quiz",
+            "Nature_Background.jpg",
             # this command will start the geography quiz when the button is clicked
             command=lambda: self.start_quiz("Geography Quiz")
         )
-        geography_btn.pack(pady=10)
+        geography_btn.pack(pady=5)
 
+        # This is to create a button for each custom quiz
+        for genre in custom_genres:
+            custom_btn = tk.Button(
+                genre_frame, 
+                text=f"{genre} Quiz",
+                font=('Arial', 16, "bold"),
+                background= "#927777",
+                foreground="#F8E9C9",
+                width=25,
+                height=2,
+                command=lambda g=genre: self.start_quiz(g)
+            )
+            custom_btn.pack(pady=5)
+
+        # this is to create a back button to the main menu
         back_btn = tk.Button(
             genre_frame,
             text="Back To Main Menu",
@@ -105,31 +166,66 @@ class TriviaGame:
         self.current_question_index = 0
         self.score = 0
 
-        # Loads questions from the JSON file
-        from pathlib import Path
-        file_path = Path(__file__).parent / "data" / "PresetQuestions.json"
+        # Load preset questions
+        file_path = (
+            Path(__file__).resolve().parent
+            / "data"
+            / "PresetQuestions.json"
+        )
+
         questions = logic.load_questions(file_path)
 
-        # Filters out the questions based of Genre ID
+        # Select questions for the chosen genre
         if genre == "Animal Quiz":
-            self.questions = [q for q in questions if q['id'][1] == 'A']
-        elif genre == "Geography Quiz":
-            self.questions = [q for q in questions if q['id'][1] == 'G']
+            self.questions = [
+                q for q in questions if q["id"][1] == "A"
+            ]
 
+        elif genre == "Geography Quiz":
+            self.questions = [
+                q for q in questions if q["id"][1] == "G"
+            ]
+        # Else option to for the new questions made by users
+        else:
+            user_questions = storage.load_user_questions()
+
+            self.questions = [
+                q for q in user_questions
+                if q.get("genre", "").casefold() == genre.casefold()
+            ]
+
+        # Create quiz interface and display first question
+        self.create_quiz_screen()
         self.show_question()
 
     # this function will show the question and the options for the user to select from.
     def show_question(self):
         if self.current_question_index < len(self.questions):
             question = self.questions[self.current_question_index]
-            self.clear_screen()
 
-            question_label = tk.Label(self.root, text=question['question'], font=('Arial', 16), bg="#a0d6eb")
+            # Remove only the previous question widgets
+            for widget in self.quiz_frame.winfo_children():
+                widget.destroy()
+
+            # Display the current question
+            question_label = tk.Label(
+                self.quiz_frame,
+                text=question['question'],
+                font=('Arial', 35, 'bold'),
+                bg="#386FA4",
+                fg="#F8E9C9",
+                wraplength=750,
+            )
             question_label.pack(pady=20)
 
-            options_frame = tk.Frame(self.root, bg="#a0d6eb")
+            # Frame to hold the answer buttons
+            options_frame = tk.Frame(
+                self.quiz_frame,
+                bg="#386FA4"
+            )
             options_frame.pack(pady=10)
 
+            # Store answer buttons for color feedback
             self.answer_buttons = []
 
             for option in question['options']:
@@ -137,18 +233,19 @@ class TriviaGame:
                     options_frame,
                     text=option,
                     font=('Arial', 14),
-                    bg="#5be9e9",
+                    bg="#e9cf5b",
                     width=35,
                     height=2,
                     wraplength=380,
-                    # This command will check if the answer is correct and move to the next question
                     command=lambda opt=option: self.check_answer(opt)
                 )
+
                 self.answer_buttons.append(option_btn)
                 option_btn.pack(pady=5)
 
         else:
             self.show_final_score()
+    
     # this function will check if the answer is correct and update the score accordingly.
     def check_answer(self, selected_option):
         correct_answer = self.questions[self.current_question_index]['answer']
