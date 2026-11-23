@@ -106,9 +106,6 @@ def create_genre_code(genre, existing_questions):
 
     raise ValueError("No available genre code.")
 
-
-
-
 def create_id(genre, existing_questions):
     genre = genre.strip()
 
@@ -117,22 +114,24 @@ def create_id(genre, existing_questions):
 
     code = create_genre_code(genre, existing_questions)
 
-    # Find the highest question number for this genre
     numbers = []
 
     for question in existing_questions:
-        question_id = question["id"]
+        # Only count questions from the matching genre
+        if question.get("genre", "").casefold() == genre.casefold():
 
-        prefix = f"q{code}"
+            question_id = question["id"]
+            prefix = f"q{code}"
 
-        if question_id.startswith(prefix):
-            suffix = question_id[len(prefix):]
+            if question_id.startswith(prefix):
+                suffix = question_id[len(prefix):]
 
-            if suffix.isdigit():
-                numbers.append(int(suffix))
+                if suffix.isdigit():
+                    numbers.append(int(suffix))
 
     next_number = max(numbers, default=0) + 1
 
     return f"q{code}{next_number:03d}"
+
 
 
