@@ -4,10 +4,12 @@
 import json
 from logic import load_questions
 from pathlib import Path
+import time
 
 # Pathway to the locally saved user questions
 DATA_FOLDER = Path(__file__).resolve().parent / "data"
 USER_FILE = DATA_FOLDER / "NewUserQuestions.json"
+SCORES_FILE = DATA_FOLDER / "Scores.json"
 
 def load_user_questions():
 
@@ -133,5 +135,28 @@ def create_id(genre, existing_questions):
 
     return f"q{code}{next_number:03d}"
 
+def load_scores():
+    if not SCORES_FILE.exists() or SCORES_FILE.stat().st_size == 0:
+        return []
+    try:
+        with open(SCORES_FILE, "r", encoding="utf-8") as file:
+            scores = json.load(file)
+        return scores if isinstance(scores, list) else []
+    except json.JSONDecodeError:
+        return []
 
+
+def save_score(genre, score, total, results):
+    DATA_FOLDER.mkdir(parents=True, exist_ok=True)
+    scores = load_scores()
+    scores.append({
+        "genre": genre,
+        "score": score,
+        "total": total,
+        "percentage": round((score / total) * 100, 1) if total > 0 else 0,
+        "date": time.strftime("%m/%d/%Y"),
+        "results": results
+    })
+    with open(SCORES_FILE, "w", encoding="utf-8") as file:
+        json.dump(scores, file, indent=4)
 

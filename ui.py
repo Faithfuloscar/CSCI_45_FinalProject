@@ -6,7 +6,7 @@ from pathlib import Path
 # This imports from the file logic.py
 import logic
 import storage
-import json
+import random
 
 #This is the main window which tells it how big it will be the color of the background and the title
 class TriviaGame:
@@ -14,9 +14,12 @@ class TriviaGame:
         self.root = root
 
         self.Menu_bg = "#386FA4"
+        self.base_width = 850
+        self.base_height = 700
         
         self.root.title("Trivia Game")
-        self.root.geometry("850x700")
+        self.root.geometry(f"{self.base_width}x{self.base_height}")
+        self.root.minsize(650,550)
         self.root.configure(bg=self.Menu_bg)
         
         self.create_main_menu()
@@ -31,6 +34,7 @@ class TriviaGame:
 # This function creates the main menu
     def create_main_menu(self):
         self.clear_screen()
+        self.root.configure(bg=self.Menu_bg)
 
         main_Label = tk.Label(self.root, text="Trivia Game", font=('Arial', 40, "bold"), bg=self.Menu_bg, fg="#E9CF5B")
         main_Label.pack(padx=20, pady=10)
@@ -56,15 +60,67 @@ class TriviaGame:
 
         buttonframe.pack(padx=40, pady=50)
 
+#This is a button so you are able to reset data / Turns back to original form
+
+        reset_btn = tk.Button(
+            self.root,
+            text="Reset All Data",
+            font=('Arial', 12, 'bold'),
+            bg='red',
+            fg='white',
+            command=self.reset_all_data
+        )
+        reset_btn.place(relx=0.0, rely=1.0, anchor="sw", x=20, y=-20)
+
+    def reset_all_data(self):
+        confirm = messagebox.askyesno(
+            "Reset All Data",
+            "Are you sure you want to delete all custom quizzes, and saved scores?\n\nThis cannot be undone."
+        )
+        if not confirm:
+            return
+
+        base_dir = Path(__file__).resolve().parent
+        scores_file = base_dir / "data" / "Scores.json"
+        user_questions_file = base_dir / "data" / "NewUserQuestions.json"
+        images_dir = base_dir / "images"
+
+        if scores_file.exists():
+            scores_file.write_text("[]", encoding="utf-8")
+
+        if user_questions_file.exists():
+            user_questions_file.write_text("[]", encoding="utf-8")
+
+        preset_images = {"Animal_Background.jpg", "Nature_Background.jpg"}
+        if images_dir.exists():
+            for img_file in images_dir.iterdir():
+                if img_file.is_file() and img_file.name not in preset_images:
+                    try:
+                        img_file.unlink()
+                    except OSError:
+                        pass
+
+        messagebox.showinfo("Reset Complete", "All custom quizzes and saved scores have been cleared.")
+
 # This function creates the quiz screen
     def create_quiz_screen(self):
         self.clear_screen()
+        self.root.configure(bg="#386FA4")
         self.quiz_frame =tk.Frame(
             self.root,
             bg="#386FA4"
         )
         self.quiz_frame.pack(pady=20)
 
+#This is a tracker to tell the person what question they are on during the Quiz
+        self.questions_counter_label = tk.Label(
+            self.root,
+            text="",
+            font=('arial', 14, 'bold'),
+            bg=self.quiz_bg,
+            fg=self.quiz_fg
+        )
+        self.questions_counter_label.place(relx=1.0, rely=1.0,anchor="se", x=-20, y=-20)
 
 # This function creates the buttons in images
     def create_image_button(self, parent, text, image_name, command):
@@ -92,7 +148,6 @@ class TriviaGame:
         button.image = button_image
 
         return button
-
 
 #creates the genre menu so you can select each of the different genres
     def create_genre_menu(self):
@@ -165,6 +220,9 @@ class TriviaGame:
         self.current_genre = genre
         self.current_question_index = 0
         self.score = 0
+        self.quiz_results = []
+        self.quiz_bg = "#386FA4"
+        self.quiz_fg = "#F8E9C9"
 
         # Load preset questions
         file_path = (
@@ -194,6 +252,9 @@ class TriviaGame:
                 if q.get("genre", "").casefold() == genre.casefold()
             ]
 
+#Used to make questiions in random order
+        random.shuffle(self.questions)
+
         # Create quiz interface and display first question
         self.create_quiz_screen()
         self.show_question()
@@ -203,6 +264,9 @@ class TriviaGame:
         if self.current_question_index < len(self.questions):
             question = self.questions[self.current_question_index]
 
+            self.questions_counter_label.config(
+                text=f"Question {self.current_question_index + 1} / {len(self.questions)}"
+            )
             # Remove only the previous question widgets
             for widget in self.quiz_frame.winfo_children():
                 widget.destroy()
@@ -212,23 +276,27 @@ class TriviaGame:
                 self.quiz_frame,
                 text=question['question'],
                 font=('Arial', 35, 'bold'),
-                bg="#386FA4",
-                fg="#F8E9C9",
-                wraplength=750,
+                bg=self.quiz_bg,
+                fg=self.quiz_fg,
+                wraplength=750
             )
             question_label.pack(pady=20)
 
             # Frame to hold the answer buttons
             options_frame = tk.Frame(
                 self.quiz_frame,
-                bg="#386FA4"
+                bg=self.quiz_bg
             )
             options_frame.pack(pady=10)
 
             # Store answer buttons for color feedback
             self.answer_buttons = []
 
-            for option in question['options']:
+#Makes all of the answers in different order
+            shuffled_options = question['options'].copy()
+            random.shuffle(shuffled_options)
+
+            for option in shuffled_options:
                 option_btn = tk.Button(
                     options_frame,
                     text=option,
@@ -248,10 +316,21 @@ class TriviaGame:
     
     # this function will check if the answer is correct and update the score accordingly.
     def check_answer(self, selected_option):
-        correct_answer = self.questions[self.current_question_index]['answer']
+        current_q = self.questions[self.current_question_index]
+        correct_answer = current_q['answer']
+        is_correct = (selected_option == correct_answer)
+
+        self.quiz_results.append(
+            {
+            "question": current_q['question'],
+            "selected": selected_option,
+            "correct": correct_answer,
+            "is_correct": is_correct
+        }
+        )
 
         # this will check if the answer is correct and update the score accordingly
-        if selected_option == correct_answer:
+        if is_correct:
             self.score += 1
 
         # this will prevent the user from clicking multiple choices
@@ -273,18 +352,36 @@ class TriviaGame:
     def show_final_score(self):
         self.clear_screen()
 
-        score_label = tk.Label(self.root, text=f"Your Score: {self.score}/{len(self.questions)}", font=('Arial', 20, "bold"), bg="#a0d6eb")
+# Saves the scores to Scores.json
+        storage.save_score(
+            self.current_genre,
+            self.score,
+            len(self.questions),
+            self.quiz_results
+        )
+
+        score_label = tk.Label(self.root, text=f"Your Score: {self.score}/{len(self.questions)}", font=('Arial', 20, "bold"), bg="#386FA4", fg='white')
         score_label.pack(pady=20)
 
         # This will display if the user passed or failed based on a 70% passing score
         passing_score = 0.7 * len(self.questions)
 
         if self.score >= passing_score:
-            result_label = tk.Label(self.root, text="Congratulations! You passed!", font=('Arial', 16, "bold"), bg="#a0d6eb", fg="green")
+            result_label = tk.Label(self.root, text="Congratulations! You passed!", font=('Arial', 16, "bold"), bg="#386FA4", fg="#55FF7F")
         else:
-            result_label = tk.Label(self.root, text="Sorry, you failed better luck next time.", font=('Arial', 16, "bold"), bg="#a0d6eb", fg="red")
+            result_label = tk.Label(self.root, text="Sorry, you failed better luck next time.", font=('Arial', 16, "bold"), bg="#386FA4", fg="red")
         result_label.pack(pady=10)
 
+#This is a button so you can jump to view all of your scores
+        Score_jump_btn = tk.Button(
+            self.root,
+            text="View Your Scores",
+            font=('Arial', 14),
+            bg="Pink",
+            command=self.create_score_menu
+        )
+        Score_jump_btn.pack(pady=5)
+        
         # This button will take the user back to the main menu after viewing their score
         back_btn = tk.Button(
             self.root,
@@ -293,8 +390,7 @@ class TriviaGame:
             bg="#ec4569",
             command=self.create_main_menu
         )
-        back_btn.pack(pady=25)
-
+        back_btn.pack(pady=5)
 
 # these below are place holders and will be used in the future of development:
 # you will be able to put in information into the boxes to make your own quiz.
@@ -310,22 +406,35 @@ class TriviaGame:
     def create_editor_menu(self):
         self.clear_screen()
 
-        main_Label = tk.Label(self.root, text="Quiz Creator", font=('Arial', 20, "bold"), bg="#a0d6eb")
+        main_Label = tk.Label(
+            self.root, 
+            text="Quiz Creator", 
+            font=('Arial', 20, "bold"), 
+            bg="#386FA4", 
+            fg="white"
+            )
         main_Label.pack(padx=20, pady=10)
 
-        editor_frame = tk.Frame(self.root, bg="#a0d6eb")
+        editor_frame = tk.Frame(
+            self.root, 
+            bg="#386FA4")
         editor_frame.pack(pady=20)
 
         #Input genre name
-        genre_label = tk.Label(editor_frame, text="Enter New Genre Name:", font=('Arial', 16, "bold"), bg="#a0d6eb")
+        genre_label = tk.Label(
+            editor_frame, 
+            text="Enter Genre Name:", 
+            font=('Arial', 16, "bold"), 
+            bg="#386FA4", 
+            fg="white")
         genre_label.pack(pady=5)
 
         genre_entry = tk.Entry(editor_frame, font=('Arial', 16), width=30)
         genre_entry.pack(pady=10)
 
-        next_btn_frame = tk.Frame(editor_frame, bg="#a0d6eb")
+        next_btn_frame = tk.Frame(editor_frame, bg="#386FA4")
         next_btn_frame.pack(pady=10)
-#Button to next
+#Button to go next
         next_btn = tk.Button(
             next_btn_frame, 
             text="Add Questions", 
@@ -366,11 +475,12 @@ class TriviaGame:
         title_Label = tk.Label(self.root, 
             text=title_text, 
             font=("Arial", 18, "bold"), 
-            bg="#a0d6eb"
+            bg="#386FA4",
+            fg='white'
         )
         title_Label.pack(pady=10)
 
-        main_container = tk.Frame(self.root,bg="#a0d6eb")
+        main_container = tk.Frame(self.root,bg="#386FA4")
         main_container.pack(
             fill=tk.BOTH, 
             expand=True, 
@@ -378,7 +488,7 @@ class TriviaGame:
             pady=20
             )
 
-        builder_frame = tk.Frame(main_container, bg="#a0d6eb")
+        builder_frame = tk.Frame(main_container, bg="#386FA4")
         builder_frame.pack(side=tk.LEFT,
             fill=tk.BOTH, 
             expand=False, 
@@ -387,7 +497,12 @@ class TriviaGame:
         )
 
 #Input Questions Area
-        tk.Label(builder_frame, text="Enter Question:", font=('Arial', 16), bg="#a0d6eb").pack()
+        tk.Label(builder_frame,
+            text="Enter Question:",
+            font=('Arial', 16), 
+            bg="#386FA4",
+            fg='white'
+            ).pack()
         question_entry = tk.Entry(
             builder_frame, 
             font=('Arial', 14), 
@@ -399,7 +514,8 @@ class TriviaGame:
         tk.Label(builder_frame, 
         text="Enter Options with comma separating each:", 
         font=('Arial', 16), 
-        bg="#a0d6eb"
+        bg="#386FA4",
+        fg='white'
         ).pack(anchor=tk.W)
         options_entry = tk.Entry(builder_frame, 
             font=('Arial', 14), 
@@ -411,7 +527,8 @@ class TriviaGame:
         tk.Label(builder_frame, 
             text="Enter Correct Answer:", 
             font=('Arial', 16), 
-            bg="#a0d6eb"
+            bg="#386FA4",
+            fg='white'
         ).pack()
         answer_entry = tk.Entry(builder_frame, 
             font=('Arial', 14), 
@@ -423,32 +540,33 @@ class TriviaGame:
         status_label = tk.Label(builder_frame, 
             text="Questions Added: 0", 
             font=('Arial', 14), 
-            bg="#a0d6eb", 
+            bg="#386FA4", 
             fg="red"
         )
         status_label.pack(pady=5)
 
         btn_frame = tk.Frame(builder_frame, 
-            bg="#a0d6eb")
+            bg="#386FA4")
         btn_frame.pack(pady=10, fill=tk.X)
 
 # The below things are what gets shown on the right side of the editor menu so you can see what was already added.
-        right_panel = tk.Frame(main_container, bg="#a0d6eb")
+        right_panel = tk.Frame(main_container, bg="#386FA4")
         right_panel.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=20)
 
         preview_label = tk.Label(right_panel, 
             text="Preview of Questions Added:", 
             font=('Arial', 14, "bold"), 
-            bg="#a0d6eb"
+            bg="#386FA4",
+            fg='white'
         )
         preview_label.pack(anchor=tk.W)
 
-        right_frame = tk.Frame(right_panel, bg="#a0d6eb")
+        right_frame = tk.Frame(right_panel, bg="#386FA4")
         right_frame.pack(fill=tk.BOTH, expand=True, pady=10)
 
-        canvas = tk.Canvas(right_frame, bg="#a0d6eb")
+        canvas = tk.Canvas(right_frame, bg="#386FA4")
         scrollbar = tk.Scrollbar(right_frame, orient="vertical", command=canvas.yview)
-        scrollable_frame = tk.Frame(canvas, bg="#a0d6eb")
+        scrollable_frame = tk.Frame(canvas, bg="#386FA4")
 
 # This allows the user to scoll throught the question
         scrollable_frame.bind(
@@ -488,14 +606,14 @@ class TriviaGame:
                     scrollable_frame,
                     text="No questions added yet.",
                     font=('Arial', 12, 'bold'),
-                    bg="#a0d6eb",
-                    fg="#1D1C1C"
+                    bg="#386FA4",
+                    fg="white"
                 ).pack(pady=20)
                 canvas.yview_moveto(0)
                 return
 
             for idx, question in enumerate(self.current_list_questions):
-                q_item = frame = tk.Frame(scrollable_frame, bg="#a0d6eb", bd=1, relief=tk.SOLID, padx=5, pady=5)
+                q_item = tk.Frame(scrollable_frame, bg="#386FA4", bd=1, relief=tk.SOLID, padx=5, pady=5)
                 q_item.pack(fill=tk.X, expand=True, pady=2,padx=5)
 
                 del_btn = tk.Button(
@@ -568,7 +686,6 @@ class TriviaGame:
                 "options": options_list,
                 "answer": ans_text
             }
-
 
             self.current_list_questions.append(new_questions)
 
@@ -654,24 +771,306 @@ class TriviaGame:
             messagebox.showerror("Error", str(error))
 
 
-# this is how you be able to view your score of for the different exams/quizzes .
+# this is how you be able to view your score of the different genres and quizzes you have done.
 
     def create_score_menu(self):
         self.clear_screen()
+        self.root.configure(bg="#386FA4")
 
-        main_Label = tk.Label(self.root, text="Viewing Your Scores", font=('Arial', 20, "bold"), bg="#a0d6eb")
+        main_Label = tk.Label(
+            self.root, 
+            text="Viewing Your Scores", 
+            font=('Arial', 20, "bold"), 
+            bg="#386FA4",
+            fg="white"
+            )
+        
         main_Label.pack(padx=20, pady=10)
 
-        score_frame = tk.Frame(self.root, bg="#a0d6eb")
-        score_frame.pack(pady=20)
+        text_Label = tk.Label(
+            self.root, 
+            text="Click On A Quiz Genre To View it", 
+            font=('Arial', 16, "bold"), 
+            bg="green",
+            fg="white"
+            )
+        
+        text_Label.pack(padx=5, pady=5)
 
+        score_frame = tk.Frame(self.root, 
+            bg="#386FA4",
+            highlightbackground="white",
+            highlightcolor="white",
+            highlightthickness=2
+            )
+        score_frame.pack(fill=tk.BOTH, expand=True, padx=140, pady=(10, 40))
 
+#Below had a lot with the scrolling up and down when their is a lot of genres quizes etc
+        canvas = tk.Canvas(score_frame, bg="#386FA4", highlightthickness=0)
+        scrollbar = tk.Scrollbar(score_frame, orient="vertical", command=canvas.yview)
+        scrollable_frame = tk.Frame(canvas, bg="#386FA4")
+
+        scrollable_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+
+        canvas_window = canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.bind("<Configure>", lambda e: canvas.itemconfig(canvas_window, width=e.width))
+
+        scrollbar.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        def on_mousewheel(event):
+            if scrollable_frame.winfo_reqheight() > canvas.winfo_height():
+                canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+        canvas.bind("<Enter>", lambda e: canvas.bind_all("<MouseWheel>", on_mousewheel))
+        canvas.bind("<Leave>", lambda e: canvas.unbind_all("<MouseWheel>"))
+
+        scores = storage.load_scores()
+
+#This filler when their is no quizzes done yet
+        if not scores:
+            tk.Label(
+                scrollable_frame,
+                text="No scores saved yet. Play a quiz first!",
+                font=('Arial', 14, "bold"),
+                bg="#386FA4",
+                fg="white"
+            ).pack(pady=40)
+        else:
+            grouped_scores = {}
+            for entry in scores:
+                genre = entry.get("genre", "Unknown Quiz")
+                grouped_scores.setdefault(genre, []).append(entry)
+
+            for genre, attempts in grouped_scores.items():
+                count = len(attempts)
+                attempt_word = "Attempt" if count == 1 else "Attempts"
+                latest = attempts[-1]
+
+                btn_text = (
+                    f"{genre}\n"
+                    f"Attempts: {count} {attempt_word}  |  Latest Score: {latest['score']}/{latest['total']} ({latest['percentage']}%)"
+                )
+
+                quiz_btn = tk.Button(
+                    scrollable_frame,
+                    text=btn_text,
+                    font=('Arial', 13, "bold"),
+                    fg="black",
+                    bg="#ffd700",
+                    activebackground="#E9CF5B",
+                    pady=10,
+                    cursor="hand2",
+                    command=lambda g=genre, a=attempts: self.show_genre_attempts(g, a)
+                )
+                quiz_btn.pack(fill=tk.X, pady=6, padx=10)
+#back button 
+        def go_back():
+            canvas.unbind_all("<MouseWheel>")
+            self.create_main_menu()
 
         back_btn = tk.Button(
-            score_frame,
+            self.root,
             text="Back To Main Menu",
             font=('Arial', 14),
             bg="#ec4569",
-            command=self.create_main_menu
+            fg="white",
+            command=go_back
         )
-        back_btn.pack(pady=25)
+        back_btn.pack(pady=15)
+
+    def show_genre_attempts(self, genre, attempts):
+        self.root.unbind_all("<MouseWheel>")
+        self.clear_screen()
+        self.root.configure(bg="#386FA4")
+
+#This had your attempts counting for the genres.
+        tk.Label(
+            self.root,
+            text=f"{genre} — {len(attempts)} {'Attempt' if len(attempts) == 1 else 'Attempts'}",
+            font=('Arial', 20, "bold"),
+            bg="#386FA4",
+            fg="#E9CF5B"
+        ).pack(pady=(15, 10))
+
+        list_frame = tk.Frame(
+            self.root,
+            bg="#386FA4",
+            highlightbackground="white",
+            highlightthickness=2
+        )
+        list_frame.pack(fill=tk.BOTH, expand=True, padx=140, pady=(10, 40))
+
+#More scroll menus
+        canvas = tk.Canvas(list_frame, bg="#386FA4", highlightthickness=0)
+        scrollbar = tk.Scrollbar(list_frame, orient="vertical", command=canvas.yview)
+        scrollable_frame = tk.Frame(canvas, bg="#386FA4")
+
+        scrollable_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+
+        canvas_window = canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.bind("<Configure>", lambda e: canvas.itemconfig(canvas_window, width=e.width))
+
+        scrollbar.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        def on_mousewheel(event):
+            if scrollable_frame.winfo_reqheight() > canvas.winfo_height():
+                canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+        canvas.bind("<Enter>", lambda e: canvas.bind_all("<MouseWheel>", on_mousewheel))
+        canvas.bind("<Leave>", lambda e: canvas.unbind_all("<MouseWheel>"))
+
+#This is what is displayed such as scores, percentage, how many questions you got right, and the date 
+        total_attempts = len(attempts)
+        for idx, entry in enumerate(reversed(attempts)):
+            attempt_num = total_attempts - idx
+            passed = entry['percentage'] >= 70
+            status = "PASSED" if passed else "FAILED"
+            btn_text = (
+                f"Attempt #{attempt_num} — {entry['score']}/{entry['total']} Questions Correct "
+                f"({entry['percentage']}%) [{status}]\n"
+                f"Date: {entry.get('date')}"
+            )
+
+            attempt_btn = tk.Button(
+                scrollable_frame,
+                text=btn_text,
+                font=('Arial', 10, "bold"),
+                bg="#ffd700",
+                activebackground="#E9CF5B",
+                pady=8,
+                cursor="hand2",
+                command=lambda e=entry, g=genre, a=attempts: self.show_score_details(e, g, a)
+            )
+            attempt_btn.pack(fill=tk.X, pady=5, padx=10)
+
+        def back_to_quizzes():
+            canvas.unbind_all("<MouseWheel>")
+            self.create_score_menu()
+
+        tk.Button(
+            self.root,
+            text="Back To Quizzes",
+            font=('Arial', 14),
+            bg="#ec4569",
+            fg="white",
+            command=back_to_quizzes
+        ).pack(pady=15)
+
+#This goes more in depth and shows lots of info about what is correct and incorrect on the quiz
+    def show_score_details(self, entry, genre=None, attempts=None):
+        self.root.unbind_all("<MouseWheel>")
+        self.clear_screen()
+        self.root.configure(bg="#386FA4")
+
+        passed = entry['percentage'] >= 70
+        status = "PASSED" if passed else "FAILED"
+
+        tk.Label(
+            self.root,
+            text=f"{entry['genre']} — {entry['score']}/{entry['total']} ({entry['percentage']}%) [{status}]",
+            font=('Arial', 18, "bold"),
+            bg="#386FA4",
+            fg="#E9CF5B"
+        ).pack(pady=(15, 5))
+
+        tk.Label(
+            self.root,
+            text=f"Date: {entry.get('date')}",
+            font=('Arial', 12),
+            bg="#386FA4",
+            fg="white"
+        ).pack(pady=(0, 10))
+
+        details_frame = tk.Frame(
+            self.root,
+            bg="#386FA4",
+            highlightbackground="white",
+            highlightthickness=2
+        )
+        details_frame.pack(fill=tk.BOTH, expand=True, padx=60, pady=10)
+
+#Below more scrolling content
+        canvas = tk.Canvas(details_frame, bg="#386FA4", highlightthickness=0)
+        scrollbar = tk.Scrollbar(details_frame, orient="vertical", command=canvas.yview)
+        scrollable_frame = tk.Frame(canvas, bg="#386FA4")
+
+        scrollable_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+
+        canvas_window = canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.bind("<Configure>", lambda e: canvas.itemconfig(canvas_window, width=e.width))
+
+        scrollbar.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        def on_mousewheel(event):
+            if scrollable_frame.winfo_reqheight() > canvas.winfo_height():
+                canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+        canvas.bind("<Enter>", lambda e: canvas.bind_all("<MouseWheel>", on_mousewheel))
+        canvas.bind("<Leave>", lambda e: canvas.unbind_all("<MouseWheel>"))
+
+        results = entry.get("results", [])
+        if not results:
+            tk.Label(
+                scrollable_frame,
+                text="No question details saved for this older attempt.",
+                font=('Arial', 13, "bold"),
+                bg="#386FA4",
+                fg="white"
+            ).pack(pady=40)
+        else:
+            for idx, item in enumerate(results, start=1):
+                is_correct = item.get("is_correct", False)
+                card_bg = "#d4f7d4" if is_correct else "#ec4569"
+                mark = "Correct" if is_correct else "Incorrect"
+
+                card = tk.Frame(scrollable_frame, bg=card_bg, bd=1, relief=tk.SOLID, padx=12, pady=8)
+                card.pack(fill=tk.X, padx=10, pady=5)
+
+#Shows your answer and correct answer and question
+                card_text = (
+                    f"Q{idx}: {item.get('question', '')}  [{mark}]\n"
+                    f"Your Answer: {item.get('selected', '')}\n"
+                    f"Correct Answer: {item.get('correct', '')}"
+                )
+                tk.Label(
+                    card,
+                    text=card_text,
+                    font=('Arial', 11, "bold"),
+                    bg=card_bg,
+                    fg="#1D1C1C",
+                    justify=tk.LEFT,
+                    anchor="w",
+                    wraplength=630
+                    ).pack(fill=tk.X)
+
+
+        def back_to_attempts():
+            canvas.unbind_all("<MouseWheel>")
+            if genre and attempts is not None:
+                self.show_genre_attempts(genre, attempts)
+            else:
+                self.create_score_menu()
+#Go back button
+        tk.Button(
+            self.root,
+            text="Go Back",
+            font=('Arial', 14),
+            bg="#ec4569",
+            fg="white",
+            command=back_to_attempts
+        ).pack(pady=10)
