@@ -11,13 +11,13 @@ DATA_FOLDER = Path(__file__).resolve().parent / "data"
 USER_FILE = DATA_FOLDER / "NewUserQuestions.json"
 SCORES_FILE = DATA_FOLDER / "Scores.json"
 
+# This function is used to retreive pre-existing questions and validates the JSON Storage.
+# This function also reads from the NewUserQuestions.json
 def load_user_questions():
 
-    # If the file doesn't exist, there are not questions saved
     if not USER_FILE.exists():
         return []
 
-    # an empty file also means no questions saved
     if USER_FILE.stat().st_size == 0:
         return[]
 
@@ -33,6 +33,8 @@ def load_user_questions():
     except json.JSONDecodeError:
         raise ValueError("The user questions file contains invalid JSON")
 
+# This function is used to save all new questions while also preventing duplicate IDs and preserving pre-existing questions
+# This function calls to load_user_questions
 def save_user_questions(new_questions):
     DATA_FOLDER.mkdir(parents=True, exist_ok=True)
 
@@ -56,7 +58,8 @@ def save_user_questions(new_questions):
     with open(USER_FILE, "w", encoding="utf-8") as file:
         json.dump(existing_questions, file, indent=4)
 
-
+# This function is used to validate new genres and prevent conflicts with pre-existing genres
+# This function calls to load_user_questions
 def create_genre(genre):
     if not isinstance(genre, str):
         raise TypeError("Genre must be a string.")
@@ -77,7 +80,8 @@ def create_genre(genre):
 
     return {"genre": genre}
 
-
+# This function generates the unique genre prefixes or reuses an existing prefix
+# This function uses existing questions and load_questions()
 def create_genre_code(genre, existing_questions):
     genre = genre.strip().upper()
     if not genre or not genre[0].isalpha():
@@ -108,6 +112,8 @@ def create_genre_code(genre, existing_questions):
 
     raise ValueError("No available genre code.")
 
+# This function is used to generate a unique ID for a particular genre
+# This function calls create_genre_code()
 def create_id(genre, existing_questions):
     genre = genre.strip()
 
@@ -135,6 +141,8 @@ def create_id(genre, existing_questions):
 
     return f"q{code}{next_number:03d}"
 
+# This function retrieves previously recorded quiz results
+# this function reads from Scores.json
 def load_scores():
     if not SCORES_FILE.exists() or SCORES_FILE.stat().st_size == 0:
         return []
@@ -145,7 +153,8 @@ def load_scores():
     except json.JSONDecodeError:
         return []
 
-
+# This function calculates the percentage, records the date and stores quiz results.
+# This function calls load_scores()
 def save_score(genre, score, total, results):
     DATA_FOLDER.mkdir(parents=True, exist_ok=True)
     scores = load_scores()
